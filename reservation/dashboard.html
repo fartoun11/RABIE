@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard Admin</title>
+
+<style>
+body{
+    background:#111;
+    color:white;
+    font-family:Arial;
+    padding:20px;
+}
+
+h1{
+    text-align:center;
+}
+
+table{
+    width:100%;
+    margin-top:20px;
+    border-collapse:collapse;
+}
+
+th,td{
+    border:1px solid #333;
+    padding:10px;
+    text-align:center;
+}
+
+th{
+    background:#222;
+}
+
+button{
+    padding:6px 10px;
+    border:none;
+    cursor:pointer;
+    border-radius:5px;
+    margin:2px;
+}
+
+.del{background:red;color:white;}
+.edit{background:orange;color:black;}
+</style>
+</head>
+
+<body>
+
+<h1>Dashboard Admin</h1>
+
+<table>
+<thead>
+<tr>
+    <th>Nom</th>
+    <th>Prénom</th>
+    <th>Téléphone</th>
+    <th>Service</th>
+    <th>Date</th>
+    <th>Heure</th>
+    <th>Action</th>
+</tr>
+</thead>
+
+<tbody id="table"></tbody>
+</table>
+
+<script>
+if(localStorage.getItem("admin") !== "true"){
+    window.location.href = "admin.html";
+}
+
+let reservations = JSON.parse(localStorage.getItem("reservations")) || [];
+const table = document.getElementById("table");
+
+function render(){
+    table.innerHTML = "";
+
+    reservations.forEach((r, i) => {
+
+        table.innerHTML += `
+        <tr>
+            <td><input value="${r.nom}" onchange="update(${i}, 'nom', this.value)"></td>
+            <td><input value="${r.prenom}" onchange="update(${i}, 'prenom', this.value)"></td>
+            <td><input value="${r.telephone}" onchange="update(${i}, 'telephone', this.value)"></td>
+            <td><input value="${r.service}" onchange="update(${i}, 'service', this.value)"></td>
+            <td><input value="${r.date}" onchange="update(${i}, 'date', this.value)"></td>
+            <td>${r.heure}</td>
+            <td>
+                <button class="del" onclick="del(${i})">Delete</button>
+            </td>
+        </tr>
+        `;
+    });
+}
+
+function update(i, key, value){
+    reservations[i][key] = value;
+    localStorage.setItem("reservations", JSON.stringify(reservations));
+}
+
+function del(i){
+    reservations.splice(i,1);
+    localStorage.setItem("reservations", JSON.stringify(reservations));
+    render();
+}
+
+render();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rabie Hair Style</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#111;
+    color:white;
+    padding:30px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    background:#1e1e1e;
+    padding:25px;
+    border-radius:15px;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:10px;
+}
+
+p{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.form-box{
+    display:grid;
+    gap:12px;
+    margin-bottom:25px;
+}
+
+input,
+select{
+    padding:12px;
+    border:none;
+    border-radius:8px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+}
+
+th,td{
+    border:1px solid #333;
+    padding:12px;
+    text-align:center;
+}
+
+th{
+    background:#2a2a2a;
+}
+
+.disponible{
+    color:#00e676;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.selected{
+    background:#00c853;
+}
+
+button{
+    width:100%;
+    margin-top:20px;
+    padding:14px;
+    border:none;
+    border-radius:8px;
+    background:#00c853;
+    color:white;
+    cursor:pointer;
+    font-size:16px;
+}
+
+button:hover{
+    opacity:0.9;
+}
+
+#selectedTime{
+    margin-top:20px;
+    text-align:center;
+    font-size:18px;
+}
+
+#message{
+    text-align:center;
+    margin-top:15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Rabie Hair Style</h1>
+    <p>Réservez votre rendez-vous</p>
+
+    <div class="form-box">
+
+        <input type="text" id="nom" placeholder="Nom">
+        <input type="text" id="prenom" placeholder="Prénom">
+        <input type="tel" id="telephone" placeholder="Téléphone">
+
+        <select id="service">
+            <option value="">Choisir un service</option>
+            <option>Coupe</option>
+            <option>Coupe + Barbe + Brushing</option>
+            <option>Brushing</option>
+            <option>Barbe</option>
+            <option>Soin Visage</option>
+            <option>Soin Visage Complet</option>
+            <option>Soin Capillaire</option>
+            <option>Soin Capillaire Complet Protéine</option>
+        </select>
+
+        <input type="date" id="date">
+
+    </div>
+
+    <h2>Créneaux Disponibles</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Heure</th>
+                <th>Service</th>
+                <th>Statut</th>
+            </tr>
+        </thead>
+        <tbody id="horaireTable"></tbody>
+    </table>
+
+    <div id="selectedTime">Heure choisie : Aucune</div>
+
+    <button id="reserveBtn">Réserver</button>
+
+    <div id="message"></div>
+
+</div>
+
+<script>
+const horaires = [];
+
+for(let h = 10; h <= 21; h++){
+    horaires.push(h + ":00");
+}
+
+// نخزّن الحجوزات
+let reservations = JSON.parse(localStorage.getItem("reservations")) || [];
+
+const table = document.getElementById("horaireTable");
+let selectedHour = null;
+
+function renderTable(){
+    table.innerHTML = "";
+
+    horaires.forEach(heure => {
+
+        const row = document.createElement("tr");
+
+        const heureCell = document.createElement("td");
+        heureCell.textContent = heure;
+
+        const serviceCell = document.createElement("td");
+        const statutCell = document.createElement("td");
+
+        const isReserved = reservations.find(r => r.heure === heure);
+
+        if(isReserved){
+            serviceCell.textContent = isReserved.service;
+            statutCell.textContent = "❌ Réservé";
+            statutCell.style.color = "red";
+        } else {
+            serviceCell.textContent = "-";
+            statutCell.textContent = "✅ Disponible";
+            statutCell.classList.add("disponible");
+
+            statutCell.addEventListener("click", () => {
+
+                document.querySelectorAll(".selected")
+                .forEach(el => el.classList.remove("selected"));
+
+                row.classList.add("selected");
+
+                selectedHour = heure;
+
+                document.getElementById("selectedTime")
+                .textContent = "Heure choisie : " + heure;
+            });
+        }
+
+        row.appendChild(heureCell);
+        row.appendChild(serviceCell);
+        row.appendChild(statutCell);
+
+        table.appendChild(row);
+    });
+}
+
+renderTable();
+
+document.getElementById("reserveBtn").addEventListener("click", () => {
+
+    const nom = document.getElementById("nom").value;
+    const prenom = document.getElementById("prenom").value;
+    const telephone = document.getElementById("telephone").value;
+    const service = document.getElementById("service").value;
+    const date = document.getElementById("date").value;
+
+    if(!nom || !prenom || !telephone || !service || !date || !selectedHour){
+        document.getElementById("message").innerHTML =
+        "Veuillez remplir tous les champs.";
+        return;
+    }
+
+    // ajout réservation
+   reservations.push({
+    nom: nom,
+    prenom: prenom,
+    telephone: telephone,
+    service: service,
+    date: date,
+    heure: selectedHour
+});
+
+localStorage.setItem("reservations", JSON.stringify(reservations));
+
+    localStorage.setItem("reservations", JSON.stringify(reservations));
+
+    document.getElementById("message").innerHTML =
+    `Réservation confirmée : ${selectedHour} - ${service}`;
+
+    selectedHour = null;
+    document.getElementById("selectedTime").textContent =
+    "Heure choisie : Aucune";
+
+    renderTable();
+});
+</script>
+</body>
+</html>
